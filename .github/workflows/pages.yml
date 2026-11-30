@@ -19,7 +19,6 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - uses: actions/configure-pages@v5
       - run: npm ci
       - run: VITE_PUBLIC_BASE="/${GITHUB_REPOSITORY#*/}/" npm run build:pages
       - uses: actions/upload-pages-artifact@v3
