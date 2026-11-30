@@ -1,12 +1,27 @@
-# LoadForecast — ЛР‑6
+# LoadForecast — ЛР‑7
 
-Гостевой и авторизованный интерфейс для просмотра и публикации паттернов нагрузки. Бэкенд находится в [WAD](https://github.com/qwxth/WAD/tree/lab5-react-spa).
+Адаптивный интерфейс для просмотра и публикации паттернов нагрузки, офлайн-версия PWA и запуск с реальным API по HTTPS. Бэкенд находится в [WAD](https://github.com/qwxth/WAD/tree/lab5-react-spa).
 
-## Запуск
+## Адаптивность и PWA
+
+- Плитка содержит 1 колонку до 576 px, 2 от 576 px, 3 от 992 px и 4 от 1200 px. Карточка ленты ограничена 32 rem, подробная карточка — 40 rem. Размеры медиа и поля фильтра подстраиваются под экран.
+- `npm run build:pages` создаёт статическую PWA на mock с хеш-маршрутами, `manifest.webmanifest`, иконками и Service Worker. После первой загрузки и активации Service Worker гостевые страницы доступны офлайн.
+- Для публикации выберите **Settings → Pages → Source → GitHub Actions**, затем повторите последний запуск `LoadForecast demo on GitHub Pages` для ветки `lab7-pwa` во вкладке Actions. Workflow строит сайт относительно имени репозитория.
+
+## Запуск с реальным API
 
 1. Запустить PostgreSQL, Redis и MinIO из WAD. Выполнить `venv/bin/alembic upgrade head` и `venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000` в WAD.
 2. В этом репозитории выполнить `npm ci` и `npm run dev`. Открыть `http://localhost:5173`. Vite проксирует `/api` в FastAPI, `/s3` — в MinIO. `LOADFORECAST_API` и `LOADFORECAST_MINIO` в `.env.local` позволяют выбрать адреса сервисов.
 3. Для гостевой проверки на mock остановить API или запустить `VITE_MOCK_ONLY=true npm run dev`. Для работы с API зарегистрировать демопользователя через «Вход» → «Создать аккаунт».
+
+### Проверка реального API с телефона
+
+1. Подключить телефон и ноутбук к одной сети. Узнать IPv4 ноутбука командой `hostname -I`.
+2. Выполнить `npm run cert:lan -- IP_НОУТБУКА`. Скрипт создаёт локальный CA и сертификат сервера с указанным IP в SAN. В хранилище доверенных сертификатов тестового телефона добавить публичный файл `certs/root.crt`.
+3. Запустить PostgreSQL, Redis, MinIO и FastAPI из WAD. Выполнить `npm run build` и `npm run serve:lan`. Открыть `https://IP_НОУТБУКА:8443` на телефоне. Node/Vite обслуживает SPA по HTTPS и пересылает `/api` и `/s3` локальным сервисам.
+4. Выполнить вход. В DevTools видны запросы к HTTPS-адресу ноутбука и cookie `session_id` с флагами HttpOnly и Secure. В локальной сети браузер получает данные от FastAPI. GitHub Pages использует mock.
+
+Исходник диаграммы размещения — [deployment.puml](docs/deployment.puml). Файлы ключей находятся в игнорируемом `certs/`.
 
 ## Страницы и состояние
 
@@ -22,18 +37,3 @@
 `npm run generate:api` использует снимок реального контракта FastAPI в `openapi/spec.json`. Для обновления контракта можно скачать `http://127.0.0.1:8000/openapi.json` в этот файл. Для воспроизведения генерации нужен Node.js 20 или новее. `npm run build` проверяет типы и собирает приложение.
 
 Диаграмма прецедентов — [use-cases.puml](docs/use-cases.puml).
-
-## ЛР‑7. Адаптивность, PWA и HTTPS
-
-- Плитка содержит 1 колонку до 576 px, 2 от 576 px, 3 от 992 px и 4 от 1200 px. Карточка ленты ограничена 32 rem, подробная карточка — 40 rem. Размеры медиа и поля фильтра подстраиваются под экран.
-- `npm run build:pages` создаёт статическую PWA на mock с хеш-маршрутами, `manifest.webmanifest`, иконками и Service Worker. После первой загрузки и установки страницы с mock доступны офлайн.
-- Для публикации выберите **Settings → Pages → Source → GitHub Actions**, затем запустите workflow `LoadForecast demo on GitHub Pages` на ветке `lab7-pwa`. Workflow строит сайт относительно имени репозитория.
-
-### Проверка реального API с телефона
-
-1. Подключить телефон и ноутбук к одной сети. Узнать IPv4 ноутбука командой `hostname -I`.
-2. Выполнить `npm run cert:lan -- IP_НОУТБУКА`. Скрипт создаёт локальный CA и сертификат сервера с указанным IP в SAN. В хранилище доверенных сертификатов тестового телефона добавить публичный файл `certs/root.crt`.
-3. Запустить PostgreSQL, Redis, MinIO и FastAPI из WAD. Выполнить `npm run build` и `npm run serve:lan`. Открыть `https://IP_НОУТБУКА:8443` на телефоне. Node/Vite обслуживает SPA по HTTPS и пересылает `/api` и `/s3` локальным сервисам.
-4. Выполнить вход. В DevTools видны запросы к HTTPS-адресу ноутбука и cookie `session_id` с флагами HttpOnly и Secure. В локальной сети браузер получает данные от FastAPI. GitHub Pages использует mock.
-
-Исходник диаграммы размещения — [deployment.puml](docs/deployment.puml). Файлы ключей находятся в игнорируемом `certs/`.
