@@ -1,3 +1,4 @@
+import { mediaSource } from '../api/client';
 import { DEFAULT_IMAGE, DEFAULT_VIDEO } from '../constants';
 
 interface PatternMediaProps {
@@ -18,7 +19,7 @@ export default function PatternMedia({ imageUrl, videoUrl, title, showVideo = tr
   return (
     <>
       <img
-        src={imageUrl || DEFAULT_IMAGE}
+        src={mediaSource(imageUrl) || DEFAULT_IMAGE}
         alt={title}
         onError={(event) => fallbackToDefault(event.currentTarget, DEFAULT_IMAGE)}
         className="w-100"
@@ -26,7 +27,7 @@ export default function PatternMedia({ imageUrl, videoUrl, title, showVideo = tr
       />
       {showVideo && (
         <video
-          src={videoUrl || DEFAULT_VIDEO}
+          src={mediaSource(videoUrl) || DEFAULT_VIDEO}
           onError={(event) => fallbackToDefault(event.currentTarget, DEFAULT_VIDEO)}
           controls
           preload="metadata"

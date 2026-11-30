@@ -1,48 +1,43 @@
-import { useEffect, useState } from 'react';
-import { Col, Row } from 'react-bootstrap';
+import { useCallback } from 'react';
+import { Alert, Col, Row } from 'react-bootstrap';
 import Breadcrumbs from '../components/Breadcrumbs';
 import PatternCard from '../components/PatternCard';
 import PatternFilter from '../components/PatternFilter';
-import { EMPTY_FILTER } from '../constants';
-import { mockPatterns } from '../mocks/patterns';
-import type { LoadPattern, PatternFilterValues } from '../types';
-import { filterPatterns } from '../utils/filterPatterns';
+import { applyFilter, editFilter, resetFilter, useAppDispatch, useAppSelector } from '../store';
+import { deletePattern, loadPatterns } from '../store/patternThunks';
+import { useRemote } from '../hooks/useRemote';
 
 export default function Tiles() {
-  const [patterns, setPatterns] = useState<LoadPattern[]>([]);
-  const [draft, setDraft] = useState<PatternFilterValues>(EMPTY_FILTER);     // то, что вводит пользователь
-  const [applied, setApplied] = useState<PatternFilterValues>(EMPTY_FILTER); // применяется только по «Найти»
+  const dispatch = useAppDispatch();
+  const { draft, applied } = useAppSelector((state) => state.filter);
+  const username = useAppSelector((state) => state.auth.username);
+  const start = useCallback(() => dispatch(loadPatterns(applied)), [dispatch, applied, username]);
+  const { data, error, setError, reload } = useRemote(start);
 
-  useEffect(() => {
-    setPatterns(mockPatterns); // позже здесь будет запрос к веб-сервису
-  }, []);
-
-  const visible = filterPatterns(patterns, applied);
+  async function remove(id: number) {
+    if (!window.confirm('Удалить этот паттерн?')) return;
+    try { await dispatch(deletePattern(id)).unwrap(); reload(); }
+    catch (reason) { setError(String(reason)); }
+  }
 
   return (
     <>
       <Breadcrumbs current="Плитка" />
       <h1 className="h2 mb-3">Плитка паттернов нагрузки</h1>
       <PatternFilter
-        values={draft}
-        onChange={setDraft}
-        onApply={() => setApplied(draft)}
-        onReset={() => {
-          setDraft(EMPTY_FILTER);
-          setApplied(EMPTY_FILTER);
-        }}
+        values={draft} onChange={(value) => dispatch(editFilter(value))}
+        onApply={() => dispatch(applyFilter())} onReset={() => dispatch(resetFilter())}
       />
-      {visible.length === 0 ? (
-        <p>Ничего не найдено</p>
-      ) : (
-        <Row xs={1} md={3} className="g-4">
-          {visible.map((p) => (
-            <Col key={p.id}>
-              <PatternCard pattern={p} />
-            </Col>
-          ))}
-        </Row>
-      )}
+      {error && <Alert variant="danger">{error}</Alert>}
+      {data?.source === 'mock' && <p className="text-muted">Учебные данные</p>}
+      {data?.data.length === 0 && <p>Ничего не найдено</p>}
+      <Row xs={1} md={3} className="g-4 lf-tiles">
+        {data?.data.map((pattern) => (
+          <Col key={pattern.id}>
+            <PatternCard pattern={pattern} onDelete={username && pattern.is_owner ? () => void remove(pattern.id) : undefined} />
+          </Col>
+        ))}
+      </Row>
     </>
   );
 }

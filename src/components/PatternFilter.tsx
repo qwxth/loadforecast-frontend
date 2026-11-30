@@ -30,7 +30,7 @@ export default function PatternFilter({ values, onChange, onApply, onReset }: Pa
         </Col>
         <Col md={3}>
           <Form.Label htmlFor="f-expected">
-            Ожидаемых запросов не более: {values.maxExpected.toLocaleString('ru-RU')}
+            Ожидаемых запросов не более: {values.maxExpected === MAX_EXPECTED ? 'без ограничения' : values.maxExpected.toLocaleString('ru-RU')}
           </Form.Label>
           <Form.Range
             id="f-expected"

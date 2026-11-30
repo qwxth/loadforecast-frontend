@@ -1,0 +1,32 @@
+@startuml
+left to right direction
+actor "Гость" as Guest
+actor "Авторизованный пользователь" as User
+User --|> Guest
+rectangle "LoadForecast SPA" {
+  usecase "Смотреть ленту" as Feed
+  usecase "Открыть следующий паттерн" as Next
+  usecase "Фильтровать плитку" as Tiles
+  usecase "Просмотреть карточку" as Detail
+  usecase "Создать аккаунт" as Register
+  usecase "Войти" as Login
+  usecase "Выйти" as Logout
+  usecase "Создать или открыть черновик" as Draft
+  usecase "Приложить фото и видео" as Media
+  usecase "Опубликовать свой черновик" as Publish
+  usecase "Удалить свой паттерн" as Delete
+  usecase "Поставить или снять лайк" as Like
+}
+Guest --> Feed
+Guest --> Tiles
+Guest --> Detail
+Guest --> Register
+Guest --> Login
+Next ..> Feed : <<extend>>
+User --> Logout
+User --> Draft
+User --> Publish
+User --> Delete
+User --> Like
+Media ..> Draft : <<extend>>
+@enduml

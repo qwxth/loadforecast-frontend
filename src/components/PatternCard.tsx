@@ -1,13 +1,14 @@
-import { Card } from 'react-bootstrap';
+import { Button, Card } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import type { LoadPattern } from '../types';
 import PatternMedia from './PatternMedia';
 
 interface PatternCardProps {
   pattern: LoadPattern;
+  onDelete?: () => void;
 }
 
-export default function PatternCard({ pattern }: PatternCardProps) {
+export default function PatternCard({ pattern, onDelete }: PatternCardProps) {
   return (
     <Card className="lf-card h-100">
       <PatternMedia
@@ -20,9 +21,9 @@ export default function PatternCard({ pattern }: PatternCardProps) {
       <Card.Body className="d-flex flex-column">
         <Card.Title as="h2" className="h5">{pattern.pattern_name}</Card.Title>
         <Card.Text>
-          RPS: {pattern.requests_per_second.toLocaleString('ru-RU')}
+          RPS: {pattern.requests_per_second?.toLocaleString('ru-RU') ?? '—'}
           <br />
-          Ожидаемое число запросов: {pattern.expected_request_count.toLocaleString('ru-RU')}
+          Ожидаемое число запросов: {pattern.expected_request_count?.toLocaleString('ru-RU') ?? '—'}
         </Card.Text>
         <Link
           to={`/load_patterns/${pattern.id}`}
@@ -30,6 +31,7 @@ export default function PatternCard({ pattern }: PatternCardProps) {
         >
           Подробнее
         </Link>
+        {onDelete && <Button variant="outline-danger" className="mt-2 align-self-start" onClick={onDelete}>Удалить</Button>}
       </Card.Body>
     </Card>
   );

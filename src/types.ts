@@ -1,19 +1,22 @@
-// Поля совпадают с ответом REST API (/api/load_patterns)
 export interface LoadPattern {
   id: number;
   pattern_name: string;
   pattern_code: string;
-  status: 'published';
-  expected_request_count: number;
-  requests_per_second: number;
-  peak_multiplier: number;
-  duration_hours: number;
-  description: string;
-  use_case: string;
+  status: string;
+  expected_request_count: number | null;
+  requests_per_second: number | null;
+  peak_multiplier: number | null;
+  duration_hours: number | null;
+  description: string | null;
+  use_case: string | null;
   image_url: string | null;
   video_url: string | null;
+  base_cpu_cores?: number | null;
+  base_ram_gb?: number | null;
   created_at: string;
-  likes_count: number;
+  likes_count?: number;
+  is_owner?: number;
+  is_liked?: number;
 }
 
 export interface PatternFilterValues {

@@ -21,3 +21,8 @@ body {
   --bs-btn-hover-border-color: var(--lf-orange);
   --bs-btn-active-border-color: var(--lf-orange);
 }
+
+.lf-navigation .nav-link { color: #242424; }
+.lf-navigation .nav-link.active { font-weight: 700; }
+.lf-navigation .nav-link.disabled { color: #757575; }
+dialog::backdrop { background: rgb(0 0 0 / 35%); }
