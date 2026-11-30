@@ -1,7 +1,7 @@
 name: LoadForecast demo on GitHub Pages
 on:
   push:
-    branches: [codex/lab7-pwa]
+    branches: [lab7-pwa]
   workflow_dispatch:
 permissions:
   contents: read

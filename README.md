@@ -27,7 +27,7 @@
 
 - Плитка содержит 1 колонку до 576 px, 2 от 576 px, 3 от 992 px и 4 от 1200 px. Карточка ленты ограничена 32 rem, подробная карточка — 40 rem. Размеры медиа и поля фильтра подстраиваются под экран.
 - `npm run build:pages` создаёт статическую PWA на mock с хеш-маршрутами, `manifest.webmanifest`, иконками и Service Worker. После первой загрузки и установки страницы с mock доступны офлайн.
-- Для публикации выберите **Settings → Pages → Source → GitHub Actions**, затем запустите workflow `LoadForecast demo on GitHub Pages` на ветке `codex/lab7-pwa`. Workflow строит сайт относительно имени репозитория.
+- Для публикации выберите **Settings → Pages → Source → GitHub Actions**, затем запустите workflow `LoadForecast demo on GitHub Pages` на ветке `lab7-pwa`. Workflow строит сайт относительно имени репозитория.
 
 ### Проверка реального API с телефона
 
