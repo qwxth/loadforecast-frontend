@@ -26,3 +26,14 @@ body {
 .lf-navigation .nav-link.active { font-weight: 700; }
 .lf-navigation .nav-link.disabled { color: #757575; }
 dialog::backdrop { background: rgb(0 0 0 / 35%); }
+
+.lf-card { overflow-wrap: anywhere; }
+.lf-media { display: block; }
+.lf-navigation .nav-link { min-height: 44px; }
+body { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+.lf-navigation { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+@media (max-width: 575px) {
+  .lf-feed .lf-media, .lf-details .lf-media { height: 155px !important; }
+  .lf-navigation .nav-link { padding-inline: .35rem; }
+  .lf-card .btn { min-height: 44px; }
+}

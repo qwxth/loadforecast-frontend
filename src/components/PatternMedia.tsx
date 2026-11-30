@@ -22,7 +22,7 @@ export default function PatternMedia({ imageUrl, videoUrl, title, showVideo = tr
         src={mediaSource(imageUrl) || DEFAULT_IMAGE}
         alt={title}
         onError={(event) => fallbackToDefault(event.currentTarget, DEFAULT_IMAGE)}
-        className="w-100"
+        className="w-100 lf-media"
         style={{ height, objectFit: 'cover' }}
       />
       {showVideo && (
@@ -31,7 +31,7 @@ export default function PatternMedia({ imageUrl, videoUrl, title, showVideo = tr
           onError={(event) => fallbackToDefault(event.currentTarget, DEFAULT_VIDEO)}
           controls
           preload="metadata"
-          className="w-100"
+          className="w-100 lf-media"
           style={{ height, objectFit: 'cover', background: '#000' }}
         />
       )}

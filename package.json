@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "generate:api": "node scripts/generate-api.mjs"
+    "generate:api": "node scripts/generate-api.mjs",
+    "build:pages": "vite build --mode pages && node scripts/prepare-pwa.mjs",
+    "serve:lan": "vite preview --mode lan --host 0.0.0.0 --port 8443 --strictPort",
+    "cert:lan": "bash scripts/create-certs.sh"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",

@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Container } from 'react-bootstrap';
 import BottomNav from './components/BottomNav';
 import RequestOverlay from './components/RequestOverlay';
@@ -12,8 +12,9 @@ import AddPattern from './pages/AddPattern';
 
 export default function App() {
   const username = useAppSelector((state) => state.auth.username);
+  const Router = mockOnly ? HashRouter : BrowserRouter;
   return (
-    <BrowserRouter>
+    <Router>
       <Container className="py-4">
         <Routes>
           <Route path="/" element={<Navigate to="/load_patterns/feed" replace />} />
@@ -27,6 +28,6 @@ export default function App() {
       </Container>
       <BottomNav />
       <RequestOverlay />
-    </BrowserRouter>
+    </Router>
   );
 }

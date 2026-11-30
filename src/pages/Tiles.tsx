@@ -31,7 +31,7 @@ export default function Tiles() {
       {error && <Alert variant="danger">{error}</Alert>}
       {data?.source === 'mock' && <p className="text-muted">Учебные данные</p>}
       {data?.data.length === 0 && <p>Ничего не найдено</p>}
-      <Row xs={1} md={3} className="g-4 lf-tiles">
+      <Row xs={1} sm={2} lg={3} xl={4} className="g-4 lf-tiles">
         {data?.data.map((pattern) => (
           <Col key={pattern.id}>
             <PatternCard pattern={pattern} onDelete={username && pattern.is_owner ? () => void remove(pattern.id) : undefined} />

@@ -19,7 +19,7 @@ export default function PatternFilter({ values, onChange, onApply, onReset }: Pa
       }}
     >
       <Row className="g-3 align-items-end">
-        <Col md={3}>
+        <Col sm={6} lg={3}>
           <Form.Label htmlFor="f-search">Название</Form.Label>
           <Form.Control
             id="f-search"
@@ -28,7 +28,7 @@ export default function PatternFilter({ values, onChange, onApply, onReset }: Pa
             onChange={(e) => onChange({ ...values, search: e.target.value })}
           />
         </Col>
-        <Col md={3}>
+        <Col sm={6} lg={3}>
           <Form.Label htmlFor="f-expected">
             Ожидаемых запросов не более: {values.maxExpected === MAX_EXPECTED ? 'без ограничения' : values.maxExpected.toLocaleString('ru-RU')}
           </Form.Label>
@@ -41,7 +41,7 @@ export default function PatternFilter({ values, onChange, onApply, onReset }: Pa
             onChange={(e) => onChange({ ...values, maxExpected: Number(e.target.value) })}
           />
         </Col>
-        <Col md={2}>
+        <Col sm={6} lg={2}>
           <Form.Label htmlFor="f-min-rps">RPS от</Form.Label>
           <Form.Control
             id="f-min-rps"
@@ -51,7 +51,7 @@ export default function PatternFilter({ values, onChange, onApply, onReset }: Pa
             onChange={(e) => onChange({ ...values, minRps: e.target.value })}
           />
         </Col>
-        <Col md={2}>
+        <Col sm={6} lg={2}>
           <Form.Label htmlFor="f-max-rps">RPS до</Form.Label>
           <Form.Control
             id="f-max-rps"
@@ -61,7 +61,7 @@ export default function PatternFilter({ values, onChange, onApply, onReset }: Pa
             onChange={(e) => onChange({ ...values, maxRps: e.target.value })}
           />
         </Col>
-        <Col md={2} className="d-flex gap-2">
+        <Col sm={12} lg={2} className="d-flex flex-wrap gap-2">
           <Button type="submit" variant="dark" className="lf-btn-pill rounded-pill">
             Найти
           </Button>
