@@ -21,4 +21,4 @@
 
 `npm run generate:api` использует снимок реального контракта FastAPI в `openapi/spec.json`. Для обновления контракта можно скачать `http://127.0.0.1:8000/openapi.json` в этот файл. Для воспроизведения генерации нужен Node.js 20 или новее. `npm run build` проверяет типы и собирает приложение.
 
-Диаграмма прецедентов — [use-cases.puml](docs/use-cases.puml).
+Диаграмма прецедентов хранится в [проекте StarUML](https://github.com/qwxth/WAD/blob/lab5-react-spa/screen/corrected_staruml/Andreev_LoadPatterns.mdj). [Отчёт ЛР‑6](https://github.com/qwxth/WAD/blob/lab5-react-spa/output/ЛР6_Андреев_ИУ5-53Б.docx).
