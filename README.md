@@ -37,3 +37,5 @@ npm run dev
 
 
 Серверная часть и материалы для защиты — [WAD](https://github.com/qwxth/WAD/tree/lab5-react-spa).
+
+[Отчёт ЛР‑5](https://github.com/qwxth/WAD/blob/lab5-react-spa/output/ЛР5_Андреев_ИУ5-53Б.docx).
