@@ -81,7 +81,8 @@ export const loadDraft = patternThunk<LoadPattern | null, void>(
 );
 
 export const createDraft = patternThunk<LoadPattern, { pattern_name: string; image?: File; video?: File }>(
-  'patterns/create', async (body, { dispatch, signal, rejectWithValue }) => {
+  'patterns/create', async ({ pattern_name, image, video }, { dispatch, signal, rejectWithValue }) => {
+    const body = { pattern_name, ...(image && { image }), ...(video && { video }) };
     try { return (await patternsApi.createPatternDraft(body, { signal })).data; }
     catch (error) { return rejectWithValue(handleCreatorError(error, dispatch)); }
   },
