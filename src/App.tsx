@@ -9,6 +9,7 @@ import PatternPage from './pages/PatternPage';
 import Tiles from './pages/Tiles';
 import AuthPage from './pages/AuthPage';
 import AddPattern from './pages/AddPattern';
+import EditPatternAttributes from './pages/EditPatternAttributes';
 
 export default function App() {
   const username = useAppSelector((state) => state.auth.username);
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/load_patterns/feed" element={<Feed />} />
           <Route path="/load_patterns/new" element={username ? <AddPattern /> : <Navigate to="/login" replace />} />
           <Route path="/load_patterns/:id" element={<PatternPage />} />
+          <Route path="/load_patterns/:id/edit" element={username && !mockOnly ? <EditPatternAttributes /> : <Navigate to="/login" replace />} />
           <Route path="/login" element={mockOnly ? <Navigate to="/load_patterns/feed" replace /> : <AuthPage />} />
           <Route path="*" element={<Navigate to="/load_patterns/feed" replace />} />
         </Routes>

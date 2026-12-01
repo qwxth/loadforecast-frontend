@@ -3,6 +3,7 @@ import { Alert, Card } from 'react-bootstrap';
 import { Link, useParams } from 'react-router-dom';
 import Breadcrumbs from '../components/Breadcrumbs';
 import PatternMedia from '../components/PatternMedia';
+import PatternAttributes from '../components/PatternAttributes';
 import { useAppDispatch, useAppSelector } from '../store';
 import { loadPattern } from '../store/patternThunks';
 import { useRemote } from '../hooks/useRemote';
@@ -36,7 +37,15 @@ function PatternDetails({ id }: { id: number }) {
               <li>Ожидаемое число запросов: {pattern.expected_request_count?.toLocaleString('ru-RU') ?? '—'}</li>
               <li>Создан: {new Date(pattern.created_at).toLocaleDateString('ru-RU')}</li>
             </ul>
-            <Link to="/load_patterns" className="btn btn-dark lf-btn-pill rounded-pill">К плитке</Link>
+            <div className="d-flex flex-wrap gap-2">
+              <Link to="/load_patterns" className="btn btn-dark lf-btn-pill rounded-pill">К плитке</Link>
+              {data.source === 'api' && username && pattern.is_owner === 1 && (
+                <Link to={`/load_patterns/${id}/edit`} className="btn btn-outline-dark lf-btn-pill rounded-pill">
+                  Редактировать атрибуты
+                </Link>
+              )}
+            </div>
+            {data.source === 'api' && <PatternAttributes patternId={id} />}
           </Card.Body>
         </Card>
       )}

@@ -3,7 +3,7 @@ import axios from 'axios';
 import { MAX_EXPECTED } from '../constants';
 import { mockPatterns } from '../mocks/patterns';
 import { apiError, canUseMocks, mockOnly, patternsApi } from '../api/client';
-import type { PatternPublishRequest } from '../api/generated/Api';
+import type { PatternAttributeChange, PatternAttributeResponse, PatternPublishRequest } from '../api/generated/Api';
 import type { LoadPattern, PatternFilterValues } from '../types';
 import { filterPatterns } from '../utils/filterPatterns';
 import { signedOut, type RootState } from './index';
@@ -70,6 +70,20 @@ function handleCreatorError(error: unknown, dispatch: (action: ReturnType<typeof
   return apiError(error);
 }
 
+export const loadPatternAttributes = patternThunk<PatternAttributeResponse[], number>(
+  'patterns/attributes', async (id, { signal, rejectWithValue }) => {
+    try { return (await patternsApi.getPatternAttributes({ patternId: id }, { signal })).data; }
+    catch (error) { return rejectWithValue(apiError(error)); }
+  },
+);
+
+export const savePatternAttributes = patternThunk<PatternAttributeResponse[], { id: number; changes: PatternAttributeChange[] }>(
+  'patterns/saveAttributes', async ({ id, changes }, { dispatch, signal, rejectWithValue }) => {
+    try { return (await patternsApi.updatePatternAttributes({ patternId: id }, changes, { signal })).data; }
+    catch (error) { return rejectWithValue(handleCreatorError(error, dispatch)); }
+  },
+);
+
 export const loadDraft = patternThunk<LoadPattern | null, void>(
   'patterns/draft', async (_, { dispatch, signal, rejectWithValue }) => {
     try { return (await patternsApi.getPatternDraft({ signal })).data; }
@@ -81,7 +95,8 @@ export const loadDraft = patternThunk<LoadPattern | null, void>(
 );
 
 export const createDraft = patternThunk<LoadPattern, { pattern_name: string; image?: File; video?: File }>(
-  'patterns/create', async (body, { dispatch, signal, rejectWithValue }) => {
+  'patterns/create', async ({ pattern_name, image, video }, { dispatch, signal, rejectWithValue }) => {
+    const body = { pattern_name, ...(image && { image }), ...(video && { video }) };
     try { return (await patternsApi.createPatternDraft(body, { signal })).data; }
     catch (error) { return rejectWithValue(handleCreatorError(error, dispatch)); }
   },

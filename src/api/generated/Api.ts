@@ -46,6 +46,27 @@ export interface MessageResponse {
   message: string;
 }
 
+/** PatternAttributeChange */
+export interface PatternAttributeChange {
+  /**
+   * Attribute Id
+   * @exclusiveMin 0
+   */
+  attribute_id: number;
+  /** Value */
+  value: string | null;
+}
+
+/** PatternAttributeResponse */
+export interface PatternAttributeResponse {
+  /** Attribute Id */
+  attribute_id: number;
+  /** Name */
+  name: string;
+  /** Value */
+  value: string | null;
+}
+
 /** PatternListResponse */
 export interface PatternListResponse {
   /** Items */
@@ -252,6 +273,16 @@ export interface GetPatternParams {
 }
 
 export interface DeletePatternParams {
+  /** Pattern Id */
+  patternId: number;
+}
+
+export interface GetPatternAttributesParams {
+  /** Pattern Id */
+  patternId: number;
+}
+
+export interface UpdatePatternAttributesParams {
   /** Pattern Id */
   patternId: number;
 }
@@ -577,6 +608,51 @@ export class Api<
         path: `/api/load_patterns/${patternId}`,
         method: "DELETE",
         secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Каждое определение атрибута возвращается для любого доступного паттерна. У незаполненного атрибута value равно null.
+     *
+     * @tags load_patterns
+     * @name GetPatternAttributes
+     * @summary Дополнительные атрибуты паттерна
+     * @request GET:/api/load_patterns/{pattern_id}/attributes
+     * @secure
+     */
+    getPatternAttributes: (
+      { patternId }: GetPatternAttributesParams,
+      params: RequestParams = {},
+    ) =>
+      this.request<PatternAttributeResponse[], HTTPValidationError>({
+        path: `/api/load_patterns/${patternId}/attributes`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Передайте изменённые значения. null или пустая строка очищает значение, сохраняя определение атрибута.
+     *
+     * @tags load_patterns
+     * @name UpdatePatternAttributes
+     * @summary Изменить значения атрибутов своего паттерна
+     * @request PATCH:/api/load_patterns/{pattern_id}/attributes
+     * @secure
+     */
+    updatePatternAttributes: (
+      { patternId }: UpdatePatternAttributesParams,
+      data: PatternAttributeChange[],
+      params: RequestParams = {},
+    ) =>
+      this.request<PatternAttributeResponse[], HTTPValidationError>({
+        path: `/api/load_patterns/${patternId}/attributes`,
+        method: "PATCH",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),

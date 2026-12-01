@@ -366,6 +366,122 @@
         }
       }
     },
+    "/api/load_patterns/{pattern_id}/attributes": {
+      "get": {
+        "tags": [
+          "load_patterns"
+        ],
+        "summary": "Дополнительные атрибуты паттерна",
+        "description": "Каждое определение атрибута возвращается для любого доступного паттерна. У незаполненного атрибута value равно null.",
+        "operationId": "getPatternAttributes",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pattern_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Pattern Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatternAttributeResponse"
+                  },
+                  "title": "Response Getpatternattributes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "load_patterns"
+        ],
+        "summary": "Изменить значения атрибутов своего паттерна",
+        "description": "Передайте изменённые значения. null или пустая строка очищает значение, сохраняя определение атрибута.",
+        "operationId": "updatePatternAttributes",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pattern_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Pattern Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PatternAttributeChange"
+                },
+                "title": "Changes"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatternAttributeResponse"
+                  },
+                  "title": "Response Updatepatternattributes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/load_patterns/{pattern_id}/publish": {
       "put": {
         "tags": [
@@ -690,6 +806,63 @@
           "message"
         ],
         "title": "MessageResponse"
+      },
+      "PatternAttributeChange": {
+        "properties": {
+          "attribute_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Attribute Id"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attribute_id",
+          "value"
+        ],
+        "title": "PatternAttributeChange"
+      },
+      "PatternAttributeResponse": {
+        "properties": {
+          "attribute_id": {
+            "type": "integer",
+            "title": "Attribute Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attribute_id",
+          "name",
+          "value"
+        ],
+        "title": "PatternAttributeResponse"
       },
       "PatternListResponse": {
         "properties": {
