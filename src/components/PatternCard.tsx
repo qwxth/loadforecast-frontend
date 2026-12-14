@@ -23,7 +23,9 @@ export default function PatternCard({ pattern, onDelete }: PatternCardProps) {
         <Card.Text>
           RPS: {pattern.requests_per_second?.toLocaleString('ru-RU') ?? '—'}
           <br />
-          Ожидаемое число запросов: {pattern.expected_request_count?.toLocaleString('ru-RU') ?? '—'}
+          Матожидание количества обращений: {pattern.expected_request_count?.toLocaleString('ru-RU') ?? '—'}
+          <br />
+          СКО: {pattern.request_count_stddev?.toLocaleString('ru-RU') ?? '—'}
         </Card.Text>
         <Link
           to={`/load_patterns/${pattern.id}`}

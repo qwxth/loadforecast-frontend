@@ -3,7 +3,7 @@ import axios from 'axios';
 import { MAX_EXPECTED } from '../constants';
 import { mockPatterns } from '../mocks/patterns';
 import { apiError, canUseMocks, mockOnly, patternsApi } from '../api/client';
-import type { PatternPublishRequest } from '../api/generated/Api';
+import type { PatternAttributeResponse, PatternPublishRequest } from '../api/generated/Api';
 import type { LoadPattern, PatternFilterValues } from '../types';
 import { filterPatterns } from '../utils/filterPatterns';
 import { signedOut, type RootState } from './index';
@@ -11,6 +11,7 @@ import { signedOut, type RootState } from './index';
 const patternThunk = createAsyncThunk.withTypes<{ state: RootState; rejectValue: string }>();
 type Source = 'mock' | 'api';
 export type Result<T> = { data: T; source: Source };
+type AttributeChanges = NonNullable<PatternPublishRequest['attributes']>;
 
 function fromMock<T>(data: T): Result<T> { return { data, source: 'mock' }; }
 function fromApi<T>(data: T): Result<T> { return { data, source: 'api' }; }
@@ -41,7 +42,7 @@ export const loadFeed = patternThunk<Result<LoadPattern | null>, number | undefi
     };
     if (mockOnly) return mocks();
     try {
-      const params = after === undefined ? {} : { current_id: after, another: 1 };
+      const params = after === undefined ? {} : { id: after, next: true };
       return fromApi((await patternsApi.readPatternFeed(params, { signal })).data);
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 404) return fromApi(null);
@@ -56,7 +57,7 @@ export const loadPattern = patternThunk<Result<LoadPattern | null>, number>(
     const mocks = () => fromMock(mockPatterns.find((item) => item.id === id) ?? null);
     if (mockOnly) return mocks();
     try {
-      return fromApi((await patternsApi.getPattern({ patternId: id }, { signal })).data);
+      return fromApi((await patternsApi.readPatternFeed({ id }, { signal })).data);
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 404) return fromApi(null);
       if (!getState().auth.username && canUseMocks(error)) return mocks();
@@ -70,6 +71,27 @@ function handleCreatorError(error: unknown, dispatch: (action: ReturnType<typeof
   return apiError(error);
 }
 
+export const loadAttributeDefinitions = patternThunk<PatternAttributeResponse[], void>(
+  'patterns/attributeDefinitions', async (_, { signal, rejectWithValue }) => {
+    try { return (await patternsApi.listPatternAttributes({ signal })).data; }
+    catch (error) { return rejectWithValue(apiError(error)); }
+  },
+);
+
+export const loadPatternAttributes = patternThunk<PatternAttributeResponse[], number>(
+  'patterns/attributes', async (id, { signal, rejectWithValue }) => {
+    try { return (await patternsApi.getPatternAttributes({ patternId: id }, { signal })).data; }
+    catch (error) { return rejectWithValue(apiError(error)); }
+  },
+);
+
+export const savePatternAttributes = patternThunk<PatternAttributeResponse[], { id: number; changes: AttributeChanges }>(
+  'patterns/saveAttributes', async ({ id, changes }, { dispatch, signal, rejectWithValue }) => {
+    try { return (await patternsApi.updatePatternAttributes({ patternId: id }, changes, { signal })).data; }
+    catch (error) { return rejectWithValue(handleCreatorError(error, dispatch)); }
+  },
+);
+
 export const loadDraft = patternThunk<LoadPattern | null, void>(
   'patterns/draft', async (_, { dispatch, signal, rejectWithValue }) => {
     try { return (await patternsApi.getPatternDraft({ signal })).data; }
@@ -80,9 +102,19 @@ export const loadDraft = patternThunk<LoadPattern | null, void>(
   },
 );
 
-export const createDraft = patternThunk<LoadPattern, { pattern_name: string; image?: File; video?: File }>(
-  'patterns/create', async ({ pattern_name, image, video }, { dispatch, signal, rejectWithValue }) => {
-    const body = { pattern_name, ...(image && { image }), ...(video && { video }) };
+export const createDraft = patternThunk<LoadPattern, {
+  pattern_name: string;
+  image?: File;
+  video?: File;
+  attributes?: AttributeChanges;
+}>(
+  'patterns/create', async ({ pattern_name, image, video, attributes }, { dispatch, signal, rejectWithValue }) => {
+    const body = {
+      pattern_name,
+      ...(image && { image }),
+      ...(video && { video }),
+      ...(attributes?.length && { attributes: JSON.stringify(attributes) }),
+    };
     try { return (await patternsApi.createPatternDraft(body, { signal })).data; }
     catch (error) { return rejectWithValue(handleCreatorError(error, dispatch)); }
   },
@@ -106,7 +138,7 @@ export const toggleLike = patternThunk<LoadPattern, { id: number; liked: boolean
   'patterns/like', async ({ id, liked }, { dispatch, signal, rejectWithValue }) => {
     try {
       await patternsApi.likePattern({ patternId: id }, { value: liked ? 0 : 1 }, { signal });
-      return (await patternsApi.getPattern({ patternId: id }, { signal })).data;
+      return (await patternsApi.readPatternFeed({ id }, { signal })).data;
     } catch (error) { return rejectWithValue(handleCreatorError(error, dispatch)); }
   },
 );

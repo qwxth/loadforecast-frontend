@@ -168,7 +168,7 @@
           "load_patterns"
         ],
         "summary": "Лента (всегда одна запись)",
-        "description": "Доступно без авторизации. another=1 возвращает следующую запись после current_id.",
+        "description": "Без id возвращает первую запись, с id — выбранную, с id и next=true — следующую.",
         "operationId": "readPatternFeed",
         "security": [
           {
@@ -177,36 +177,35 @@
         ],
         "parameters": [
           {
-            "name": "current_id",
+            "name": "id",
             "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "exclusiveMinimum": 0
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "ID последней показанной записи",
-              "title": "Current Id"
+              "description": "ID опубликованного паттерна",
+              "title": "Id"
             },
-            "description": "ID последней показанной записи"
+            "description": "ID опубликованного паттерна"
           },
           {
-            "name": "another",
+            "name": "next",
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer",
-              "maximum": 1,
-              "minimum": 0,
-              "description": "1 - показать другую запись",
-              "default": 0,
-              "title": "Another"
+              "type": "boolean",
+              "description": "Вернуть следующий паттерн после id",
+              "default": false,
+              "title": "Next"
             },
-            "description": "1 - показать другую запись"
+            "description": "Вернуть следующий паттерн после id"
           }
         ],
         "responses": {
@@ -260,14 +259,39 @@
         ]
       }
     },
-    "/api/load_patterns/{pattern_id}": {
+    "/api/load_patterns/attributes": {
       "get": {
         "tags": [
           "load_patterns"
         ],
-        "summary": "Получить паттерн по ID (или следующий через next=true)",
-        "description": "Доступно без авторизации для опубликованных записей. Чужой черновик недоступен.",
-        "operationId": "getPattern",
+        "summary": "Получить список атрибутов для нового паттерна",
+        "operationId": "listPatternAttributes",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PatternAttributeResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listpatternattributes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/load_patterns/{pattern_id}/attributes": {
+      "get": {
+        "tags": [
+          "load_patterns"
+        ],
+        "summary": "Дополнительные атрибуты паттерна",
+        "description": "Каждое определение атрибута возвращается для любого доступного паттерна. У незаполненного атрибута value равно null.",
+        "operationId": "getPatternAttributes",
         "security": [
           {
             "APIKeyCookie": []
@@ -282,18 +306,6 @@
               "type": "integer",
               "title": "Pattern Id"
             }
-          },
-          {
-            "name": "next",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Если true - вернуть следующий паттерн",
-              "default": false,
-              "title": "Next"
-            },
-            "description": "Если true - вернуть следующий паттерн"
           }
         ],
         "responses": {
@@ -302,7 +314,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PatternResponse"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatternAttributeResponse"
+                  },
+                  "title": "Response Getpatternattributes"
                 }
               }
             }
@@ -319,13 +335,13 @@
           }
         }
       },
-      "delete": {
+      "patch": {
         "tags": [
           "load_patterns"
         ],
-        "summary": "Удалить паттерн (soft delete)",
-        "description": "Требуется авторизация. Удалять можно только свои паттерны.",
-        "operationId": "deletePattern",
+        "summary": "Заполнить значения атрибутов своего паттерна",
+        "description": "Передайте ID атрибута из справочника и значение. null или пустая строка очищает значение.",
+        "operationId": "updatePatternAttributes",
         "security": [
           {
             "APIKeyCookie": []
@@ -342,13 +358,31 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PatternAttributeChange"
+                },
+                "title": "Changes"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatternAttributeResponse"
+                  },
+                  "title": "Response Updatepatternattributes"
                 }
               }
             }
@@ -407,6 +441,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PatternResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/load_patterns/{pattern_id}": {
+      "delete": {
+        "tags": [
+          "load_patterns"
+        ],
+        "summary": "Удалить паттерн (soft delete)",
+        "description": "Требуется авторизация. Удалять можно только свои паттерны.",
+        "operationId": "deletePattern",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pattern_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Pattern Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
                 }
               }
             }
@@ -642,6 +724,18 @@
               }
             ],
             "title": "Video"
+          },
+          "attributes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attributes",
+            "description": "JSON-массив значений с attribute_id."
           }
         },
         "type": "object",
@@ -690,6 +784,63 @@
           "message"
         ],
         "title": "MessageResponse"
+      },
+      "PatternAttributeChange": {
+        "properties": {
+          "attribute_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Attribute Id"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attribute_id",
+          "value"
+        ],
+        "title": "PatternAttributeChange"
+      },
+      "PatternAttributeResponse": {
+        "properties": {
+          "attribute_id": {
+            "type": "integer",
+            "title": "Attribute Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attribute_id",
+          "name",
+          "value"
+        ],
+        "title": "PatternAttributeResponse"
       },
       "PatternListResponse": {
         "properties": {
@@ -740,6 +891,18 @@
             "exclusiveMinimum": 0.0,
             "title": "Duration Hours"
           },
+          "request_count_stddev": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Count Stddev"
+          },
           "description": {
             "anyOf": [
               {
@@ -784,6 +947,20 @@
               }
             ],
             "title": "Base Ram Gb"
+          },
+          "attributes": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PatternAttributeChange"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attributes"
           }
         },
         "type": "object",
@@ -822,6 +999,17 @@
               }
             ],
             "title": "Expected Request Count"
+          },
+          "request_count_stddev": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Count Stddev"
           },
           "average_request_count": {
             "anyOf": [
