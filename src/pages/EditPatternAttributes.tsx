@@ -2,7 +2,7 @@ import { useCallback, useState, type FormEvent } from 'react';
 import { Alert, Button, Form } from 'react-bootstrap';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Breadcrumbs from '../components/Breadcrumbs';
-import { PatternAttributeTable, usePatternAttributes } from '../components/PatternAttributes';
+import { PatternAttributeTable, usePatternAttributeFields } from '../components/PatternAttributes';
 import { useRemote } from '../hooks/useRemote';
 import { useAppDispatch } from '../store';
 import { loadPattern, savePatternAttributes } from '../store/patternThunks';
@@ -10,18 +10,12 @@ import { loadPattern, savePatternAttributes } from '../store/patternThunks';
 function EditValues({ id }: { id: number }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { data: attributes, error } = usePatternAttributes(id);
-  const [values, setValues] = useState<Record<number, string>>({});
+  const { attributes, error, editor, changes } = usePatternAttributeFields(id);
   const [saveError, setSaveError] = useState('');
   const detail = `/load_patterns/${id}`;
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const changes = (attributes ?? []).flatMap(({ attribute_id, value }) => {
-      const edited = values[attribute_id];
-      if (edited === undefined || edited.trim() === (value ?? '')) return [];
-      return [{ attribute_id, value: edited.trim() || null }];
-    });
     setSaveError('');
     try {
       if (changes.length) await dispatch(savePatternAttributes({ id, changes })).unwrap();
@@ -35,11 +29,7 @@ function EditValues({ id }: { id: number }) {
     <Form onSubmit={save}>
       {(error || saveError) && <Alert variant="danger">{error || saveError}</Alert>}
       {attributes && (
-        <PatternAttributeTable
-          attributes={attributes}
-          edited={values}
-          onChange={(attributeId, value) => setValues((previous) => ({ ...previous, [attributeId]: value }))}
-        />
+        <PatternAttributeTable attributes={attributes} editor={editor} />
       )}
       {!attributes && !error && <p className="text-muted">Загрузка атрибутов…</p>}
       <div className="d-flex flex-wrap gap-2">

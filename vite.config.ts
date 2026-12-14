@@ -16,13 +16,13 @@ function proxy(target: string, rewrite?: (path: string) => string): ProxyOptions
   };
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const routes = {
     '/api': proxy(env.LOADFORECAST_API || 'http://127.0.0.1:8000'),
     '/s3': proxy(env.LOADFORECAST_MINIO || 'http://127.0.0.1:9000', (path) => path.replace(/^\/s3/, '')),
   };
-  const https = mode === 'lan' ? {
+  const https = mode === 'lan' && command === 'serve' ? {
     key: readFileSync(env.LOADFORECAST_HTTPS_KEY || 'certs/lan.key'),
     cert: readFileSync(env.LOADFORECAST_HTTPS_CERT || 'certs/lan.crt'),
   } : undefined;

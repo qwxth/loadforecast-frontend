@@ -4,6 +4,7 @@ export interface LoadPattern {
   pattern_code: string;
   status: string;
   expected_request_count: number | null;
+  request_count_stddev?: number | null;
   requests_per_second: number | null;
   peak_multiplier: number | null;
   duration_hours: number | null;

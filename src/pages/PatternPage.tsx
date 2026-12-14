@@ -34,7 +34,8 @@ function PatternDetails({ id }: { id: number }) {
               <li>RPS: {pattern.requests_per_second?.toLocaleString('ru-RU') ?? '—'}</li>
               <li>Пиковый коэффициент: {pattern.peak_multiplier ?? '—'}</li>
               <li>Длительность, ч: {pattern.duration_hours ?? '—'}</li>
-              <li>Ожидаемое число запросов: {pattern.expected_request_count?.toLocaleString('ru-RU') ?? '—'}</li>
+              <li>Матожидание количества обращений: {pattern.expected_request_count?.toLocaleString('ru-RU') ?? '—'}</li>
+              <li>СКО: {pattern.request_count_stddev?.toLocaleString('ru-RU') ?? '—'}</li>
               <li>Создан: {new Date(pattern.created_at).toLocaleDateString('ru-RU')}</li>
             </ul>
             <div className="d-flex flex-wrap gap-2">

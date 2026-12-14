@@ -42,7 +42,8 @@ export default function Feed() {
             <Card.Title as="h1" className="h5">{pattern.pattern_name}</Card.Title>
             <Card.Text>
               RPS: {pattern.requests_per_second?.toLocaleString('ru-RU') ?? '—'}<br />
-              Ожидаемое число запросов: {pattern.expected_request_count?.toLocaleString('ru-RU') ?? '—'}<br />
+              Матожидание количества обращений: {pattern.expected_request_count?.toLocaleString('ru-RU') ?? '—'}<br />
+              СКО: {pattern.request_count_stddev?.toLocaleString('ru-RU') ?? '—'}<br />
               Лайков: {pattern.likes_count ?? 0}
             </Card.Text>
             <div className="d-flex flex-wrap gap-2">

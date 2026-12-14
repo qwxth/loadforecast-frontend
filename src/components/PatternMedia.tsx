@@ -16,10 +16,13 @@ function fallbackToDefault(element: HTMLImageElement | HTMLVideoElement, fallbac
 }
 
 export default function PatternMedia({ imageUrl, videoUrl, title, showVideo = true, height = 200 }: PatternMediaProps) {
+  const image = mediaSource(imageUrl) || DEFAULT_IMAGE;
+  const video = mediaSource(videoUrl) || DEFAULT_VIDEO;
   return (
     <>
       <img
-        src={mediaSource(imageUrl) || DEFAULT_IMAGE}
+        key={image}
+        src={image}
         alt={title}
         onError={(event) => fallbackToDefault(event.currentTarget, DEFAULT_IMAGE)}
         className="w-100 lf-media"
@@ -27,7 +30,8 @@ export default function PatternMedia({ imageUrl, videoUrl, title, showVideo = tr
       />
       {showVideo && (
         <video
-          src={mediaSource(videoUrl) || DEFAULT_VIDEO}
+          key={video}
+          src={video}
           onError={(event) => fallbackToDefault(event.currentTarget, DEFAULT_VIDEO)}
           controls
           preload="metadata"

@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "generate:api": "node scripts/generate-api.mjs",
     "build:pages": "vite build --mode pages && node scripts/prepare-pwa.mjs",
+    "build:lan": "tsc --noEmit && vite build --mode lan && node scripts/prepare-pwa.mjs --lan",
     "serve:lan": "vite preview --mode lan --host 0.0.0.0 --port 8443 --strictPort",
     "cert:lan": "bash scripts/create-certs.sh"
   },

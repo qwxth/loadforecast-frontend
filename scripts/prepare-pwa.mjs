@@ -3,6 +3,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const root = 'dist';
+const lan = process.argv.includes('--lan');
 async function list(directory) {
   const entries = await readdir(join(root, directory), { withFileTypes: true });
   const groups = await Promise.all(entries.map((entry) => {
@@ -14,7 +15,7 @@ async function list(directory) {
 
 const manifest = {
   id: './', name: 'LoadForecast — прогноз нагрузки на сервер', short_name: 'LoadForecast', lang: 'ru',
-  start_url: './#/load_patterns/feed', scope: './', display: 'standalone',
+  start_url: lan ? './load_patterns/feed' : './#/load_patterns/feed', scope: './', display: 'standalone',
   background_color: '#ffffff', theme_color: '#202124',
   icons: [
     { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -35,6 +36,7 @@ const cacheName = prefix + ${JSON.stringify(version)};
 const urls = ${JSON.stringify(files)}.map(path => new URL(path, scope).href);
 const files = new Set(urls);
 const entry = new URL('index.html', scope).href;
+const lan = ${JSON.stringify(lan)};
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(urls)));
   self.skipWaiting();
@@ -49,7 +51,9 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET' || !req.url.startsWith(scope)) return;
   const url = new URL(req.url);
   url.hash = '';
-  if (req.mode === 'navigate' && (url.href === scope || url.href === entry)) {
+  const route = url.pathname.slice(new URL(scope).pathname.length);
+  const spaRoute = lan && (route === 'login' || route === 'load_patterns' || route.startsWith('load_patterns/'));
+  if (req.mode === 'navigate' && (url.href === scope || url.href === entry || spaRoute)) {
     event.respondWith(fetch(req).catch(() => caches.open(cacheName).then(cache => cache.match(entry))));
     return;
   }

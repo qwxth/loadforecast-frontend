@@ -22,6 +22,11 @@ export interface BodyCreatePatternDraft {
   image?: File | Blob | null;
   /** Video */
   video?: File | Blob | null;
+  /**
+   * Attributes
+   * JSON-массив значений с attribute_id.
+   */
+  attributes?: string | null;
 }
 
 /** HTTPValidationError */
@@ -94,6 +99,8 @@ export interface PatternPublishRequest {
    * @exclusiveMin 0
    */
   duration_hours: number;
+  /** Request Count Stddev */
+  request_count_stddev?: number | null;
   /**
    * Description
    * @default ""
@@ -105,6 +112,8 @@ export interface PatternPublishRequest {
   base_cpu_cores?: number | null;
   /** Base Ram Gb */
   base_ram_gb?: number | null;
+  /** Attributes */
+  attributes?: PatternAttributeChange[] | null;
 }
 
 /** PatternResponse */
@@ -119,6 +128,8 @@ export interface PatternResponse {
   status: string;
   /** Expected Request Count */
   expected_request_count: number | null;
+  /** Request Count Stddev */
+  request_count_stddev?: number | null;
   /** Average Request Count */
   average_request_count: number | null;
   /** Requests Per Second */
@@ -247,34 +258,16 @@ export interface ListPatternsParams {
 
 export interface ReadPatternFeedParams {
   /**
-   * Current Id
-   * ID последней показанной записи
+   * Id
+   * ID опубликованного паттерна
    */
-  current_id?: number | null;
-  /**
-   * Another
-   * 1 - показать другую запись
-   * @min 0
-   * @max 1
-   * @default 0
-   */
-  another?: number;
-}
-
-export interface GetPatternParams {
+  id?: number | null;
   /**
    * Next
-   * Если true - вернуть следующий паттерн
+   * Вернуть следующий паттерн после id
    * @default false
    */
   next?: boolean;
-  /** Pattern Id */
-  patternId: number;
-}
-
-export interface DeletePatternParams {
-  /** Pattern Id */
-  patternId: number;
 }
 
 export interface GetPatternAttributesParams {
@@ -288,6 +281,11 @@ export interface UpdatePatternAttributesParams {
 }
 
 export interface PublishPatternParams {
+  /** Pattern Id */
+  patternId: number;
+}
+
+export interface DeletePatternParams {
   /** Pattern Id */
   patternId: number;
 }
@@ -530,7 +528,7 @@ export class Api<
       }),
 
     /**
-     * @description Доступно без авторизации. another=1 возвращает следующую запись после current_id.
+     * @description Без id возвращает первую запись, с id — выбранную, с id и next=true — следующую.
      *
      * @tags load_patterns
      * @name ReadPatternFeed
@@ -570,44 +568,17 @@ export class Api<
       }),
 
     /**
-     * @description Доступно без авторизации для опубликованных записей. Чужой черновик недоступен.
+     * No description
      *
      * @tags load_patterns
-     * @name GetPattern
-     * @summary Получить паттерн по ID (или следующий через next=true)
-     * @request GET:/api/load_patterns/{pattern_id}
-     * @secure
+     * @name ListPatternAttributes
+     * @summary Получить список атрибутов для нового паттерна
+     * @request GET:/api/load_patterns/attributes
      */
-    getPattern: (
-      { patternId, ...query }: GetPatternParams,
-      params: RequestParams = {},
-    ) =>
-      this.request<PatternResponse, HTTPValidationError>({
-        path: `/api/load_patterns/${patternId}`,
+    listPatternAttributes: (params: RequestParams = {}) =>
+      this.request<PatternAttributeResponse[], any>({
+        path: `/api/load_patterns/attributes`,
         method: "GET",
-        query: query,
-        secure: true,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description Требуется авторизация. Удалять можно только свои паттерны.
-     *
-     * @tags load_patterns
-     * @name DeletePattern
-     * @summary Удалить паттерн (soft delete)
-     * @request DELETE:/api/load_patterns/{pattern_id}
-     * @secure
-     */
-    deletePattern: (
-      { patternId }: DeletePatternParams,
-      params: RequestParams = {},
-    ) =>
-      this.request<MessageResponse, HTTPValidationError>({
-        path: `/api/load_patterns/${patternId}`,
-        method: "DELETE",
-        secure: true,
         format: "json",
         ...params,
       }),
@@ -634,11 +605,11 @@ export class Api<
       }),
 
     /**
-     * @description Передайте изменённые значения. null или пустая строка очищает значение, сохраняя определение атрибута.
+     * @description Передайте ID атрибута из справочника и значение. null или пустая строка очищает значение.
      *
      * @tags load_patterns
      * @name UpdatePatternAttributes
-     * @summary Изменить значения атрибутов своего паттерна
+     * @summary Заполнить значения атрибутов своего паттерна
      * @request PATCH:/api/load_patterns/{pattern_id}/attributes
      * @secure
      */
@@ -677,6 +648,27 @@ export class Api<
         body: data,
         secure: true,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Требуется авторизация. Удалять можно только свои паттерны.
+     *
+     * @tags load_patterns
+     * @name DeletePattern
+     * @summary Удалить паттерн (soft delete)
+     * @request DELETE:/api/load_patterns/{pattern_id}
+     * @secure
+     */
+    deletePattern: (
+      { patternId }: DeletePatternParams,
+      params: RequestParams = {},
+    ) =>
+      this.request<MessageResponse, HTTPValidationError>({
+        path: `/api/load_patterns/${patternId}`,
+        method: "DELETE",
+        secure: true,
         format: "json",
         ...params,
       }),
